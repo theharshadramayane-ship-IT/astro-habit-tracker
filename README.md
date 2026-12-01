@@ -87,3 +87,7 @@ astro-habit-tracker/
 │   └── utils/
 │       └── dateHelpers.ts  # Complex date and streak algorithms
 └── astro.config.mjs        # Astro configuration
+
+# Habit Tracker with Streaks
+
+A high performance, interactive web application designed to help users build and maintain daily habits. Built with Astro and Tailwind CSS, this project focuses on complex date logic, client side state management, and a seamless user experience.
