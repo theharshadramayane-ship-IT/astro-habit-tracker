@@ -41,3 +41,49 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+
+# Habit Tracker with Streaks
+
+A high performance, interactive web application designed to help users build and maintain daily habits. Built with Astro and Tailwind CSS, this project focuses on complex date logic, client side state management, and a seamless user experience.
+
+## Core Features
+
+- **Add and Delete Habits:** Users can create new habits and manage their existing ones.
+- **Daily Check In:** A one click toggle to mark a habit as completed for the current day.
+- **Streak Calculation:** Automatically calculates the current streak and the best streak (longest streak) for every habit.
+- **7 Day Heatmap:** A visual representation of the last 7 days to help users track their consistency.
+- **Daily Progress Tracker:** A real time percentage showing how many habits have been completed today.
+- **Local Storage Persistence:** All user data is saved locally in the browser, ensuring privacy and instant load times.
+- **Responsive Design:** Fully responsive layout built with Tailwind CSS.
+
+## Technical Architecture
+
+This project is built entirely on the frontend using Astro and Vanilla JavaScript.
+
+### Date and Streak Logic
+The most complex part of this application is the `dateHelpers.ts` utility. It handles:
+1. **Timezone independent dates:** Converting dates to `YYYY-MM-DD` strings to prevent timezone offsets from breaking the streak logic.
+2. **Current Streak:** Checking if the last completed date was either today or yesterday. If not, the streak is reset to zero.
+3. **Best Streak:** Iterating through all historical dates to find the longest sequence of consecutive days.
+
+### State Management
+The application relies on the browser's `localStorage` API. The state is stored as an array of JSON objects. When a user interacts with the UI, the state is updated, saved to `localStorage`, and the UI is re rendered instantly without a page reload.
+
+## Project Structure
+
+```text
+astro-habit-tracker/
+├── src/
+│   ├── components/         # Reusable UI components
+│   │   ├── Header.astro    # Top navigation bar
+│   │   └── HabitCard.astro # UI for individual habits
+│   ├── layouts/
+│   │   └── Layout.astro    # Base HTML shell
+│   ├── pages/
+│   │   └── index.astro     # Main application page and logic
+│   ├── styles/
+│   │   └── global.css      # Tailwind configuration
+│   └── utils/
+│       └── dateHelpers.ts  # Complex date and streak algorithms
+└── astro.config.mjs        # Astro configuration
