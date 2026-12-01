@@ -91,3 +91,14 @@ astro-habit-tracker/
 # Habit Tracker with Streaks
 
 A high performance, interactive web application designed to help users build and maintain daily habits. Built with Astro and Tailwind CSS, this project focuses on complex date logic, client side state management, and a seamless user experience.
+
+
+## Core Features
+
+- **Add and Delete Habits:** Users can create new habits and manage their existing ones.
+- **Daily Check In:** A one click toggle to mark a habit as completed for the current day.
+- **Streak Calculation:** Automatically calculates the current streak and the best streak (longest streak) for every habit.
+- **7 Day Heatmap:** A visual representation of the last 7 days to help users track their consistency.
+- **Daily Progress Tracker:** A real time percentage showing how many habits have been completed today.
+- **Local Storage Persistence:** All user data is saved locally in the browser, ensuring privacy and instant load times.
+- **Responsive Design:** Fully responsive layout built with Tailwind CSS.
