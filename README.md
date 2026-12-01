@@ -136,3 +136,14 @@ astro-habit-tracker/
 │       └── global.css      # Tailwind configuration
 └── astro.config.mjs        # Astro configuration
 
+
+
+
+## Getting Started
+
+To run this project locally, follow these steps:
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/your-username/astro-habit-tracker.git
+   
