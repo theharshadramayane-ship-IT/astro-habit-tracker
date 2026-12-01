@@ -102,3 +102,17 @@ A high performance, interactive web application designed to help users build and
 - **Daily Progress Tracker:** A real time percentage showing how many habits have been completed today.
 - **Local Storage Persistence:** All user data is saved locally in the browser, ensuring privacy and instant load times.
 - **Responsive Design:** Fully responsive layout built with Tailwind CSS.
+
+
+## Technical Architecture
+
+This project is built entirely on the frontend using Astro and Vanilla JavaScript.
+
+### Date and Streak Logic
+The most complex part of this application is the streak calculation logic. It handles:
+1. **Timezone independent dates:** Converting dates to `YYYY-MM-DD` strings to prevent timezone offsets from breaking the streak logic.
+2. **Current Streak:** Checking if the last completed date was either today or yesterday. If not, the streak is reset to zero.
+3. **Best Streak:** Iterating through all historical dates to find the longest sequence of consecutive days.
+
+### State Management
+The application relies on the browser's `localStorage` API. The state is stored as an array of JSON objects. When a user interacts with the UI, the state is updated, saved to `localStorage`, and the UI is re rendered instantly without a page reload.
