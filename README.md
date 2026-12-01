@@ -146,4 +146,15 @@ To run this project locally, follow these steps:
 1. Clone the repository:
    ```bash
    git clone https://github.com/your-username/astro-habit-tracker.git
+
+
    
+## Future Roadmap
+
+- **Backend Integration:** Moving data from `localStorage` to a PostgreSQL database using Supabase for cross device sync.
+- **User Authentication:** Adding login functionality to secure user data.
+- **Monthly View:** Expanding the 7 day heatmap into a full monthly calendar view.
+- **Notifications:** Adding browser push notifications to remind users to complete their habits.
+
+---
+*Built with extreme attention to detail by [Your Name]*
