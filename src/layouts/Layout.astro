@@ -1,6 +1,16 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { 
+  title = "Habit Tracker | Build Consistency", 
+  description = "Track your daily habits, build long streaks, and achieve your goals with this fast, interactive web application." 
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -9,8 +19,13 @@ import Header from '../components/Header.astro';
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="description" content="Track your daily habits and build streaks." />
-		<title>Habit Tracker</title>
+		
+		<!-- SEO Meta Tags -->
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
 	</head>
 	<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col">
 		<Header />
