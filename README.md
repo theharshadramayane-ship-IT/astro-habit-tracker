@@ -116,3 +116,23 @@ The most complex part of this application is the streak calculation logic. It ha
 
 ### State Management
 The application relies on the browser's `localStorage` API. The state is stored as an array of JSON objects. When a user interacts with the UI, the state is updated, saved to `localStorage`, and the UI is re rendered instantly without a page reload.
+
+
+
+## Project Structure
+
+```text
+astro-habit-tracker/
+├── public/
+│   └── favicon.svg         # Custom site icon
+├── src/
+│   ├── components/         # Reusable UI components
+│   │   └── Header.astro    # Top navigation bar
+│   ├── layouts/
+│   │   └── Layout.astro    # Base HTML shell and footer
+│   ├── pages/
+│   │   └── index.astro     # Main application page and all logic
+│   └── styles/
+│       └── global.css      # Tailwind configuration
+└── astro.config.mjs        # Astro configuration
+
