@@ -1,0 +1,214 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HabitCard from '../components/HabitCard.astro';
+---
+
+<Layout>
+	<div class="mb-8">
+		<h1 class="text-3xl font-bold mb-6">Your Habits</h1>
+		
+		<!-- Add Habit Form -->
+		<form id="add-habit-form" class="flex gap-2 mb-8">
+			<input 
+				type="text" 
+				id="habit-input" 
+				placeholder="Enter a new habit (e.g., Read 10 pages)..." 
+				class="flex-grow p-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+				required
+			/>
+			<button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+				Add Habit
+			</button>
+		</form>
+
+		<!-- Habits Grid -->
+		<div id="habits-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+			<!-- Cards will be injected here by JavaScript -->
+		</div>
+		
+		<!-- Empty State -->
+		<p id="empty-state" class="text-center text-gray-500 mt-10 hidden">
+			No habits yet. Add one above to start building your streak!
+		</p>
+	</div>
+</Layout>
+
+<script>
+	// --- Types ---
+	interface Habit {
+		id: string;
+		name: string;
+		history: string[];
+	}
+
+	// --- State ---
+	let habits: Habit[] = JSON.parse(localStorage.getItem('myHabits') || '[]');
+	
+	const form = document.getElementById('add-habit-form') as HTMLFormElement;
+	const input = document.getElementById('habit-input') as HTMLInputElement;
+	const grid = document.getElementById('habits-grid') as HTMLDivElement;
+	const emptyState = document.getElementById('empty-state') as HTMLParagraphElement;
+
+	// --- Render Logic ---
+	function renderHabits() {
+		grid.innerHTML = '';
+		
+		if (habits.length === 0) {
+			emptyState.classList.remove('hidden');
+			return;
+		} else {
+			emptyState.classList.add('hidden');
+		}
+
+		habits.forEach(habit => {
+			// We will generate the card HTML dynamically here to keep it simple
+			const currentStreakData = calculateStreak(habit.history);
+			
+			const card = document.createElement('div');
+			card.className = 'bg-gray-800 rounded-xl p-5 border border-gray-700 shadow-lg flex flex-col gap-4';
+			card.innerHTML = `
+				<div class="flex justify-between items-start">
+					<div>
+						<h3 class="text-xl font-bold text-white">${habit.name}</h3>
+						<div class="flex gap-4 mt-2 text-sm text-gray-400">
+							<span class="flex items-center gap-1">🔥 Current: ${currentStreakData.current}</span>
+							<span class="flex items-center gap-1">🏆 Best: ${currentStreakData.best}</span>
+						</div>
+					</div>
+					<button class="delete-habit-btn text-gray-500 hover:text-red-400 transition-colors p-1" data-id="${habit.id}">✕</button>
+				</div>
+				
+				<div class="flex justify-between items-center mt-2">
+					${generateHeatmapHTML(habit.history)}
+				</div>
+				
+				<button class="check-in-btn w-full py-2 rounded-lg font-medium transition-colors mt-2 ${isTodayCheckedIn(habit.history) ? 'bg-green-600 hover:bg-green-500 text-white' : 'bg-blue-600 hover:bg-blue-500 text-white'}" data-id="${habit.id}">
+					${isTodayCheckedIn(habit.history) ? '✓ Checked In Today' : 'Check In for Today'}
+				</button>
+			`;
+			grid.appendChild(card);
+		});
+
+		attachEventListeners();
+	}
+
+	// --- Helper Functions ---
+	function isTodayCheckedIn(history: string[]): boolean {
+		const today = new Date().toISOString().split('T')[0];
+		return history.includes(today);
+	}
+
+	function generateHeatmapHTML(history: string[]): string {
+		let html = '';
+		for (let i = 6; i >= 0; i--) {
+			const date = new Date();
+			date.setDate(date.getDate() - i);
+			const dateStr = date.toISOString().split('T')[0];
+			const isChecked = history.includes(dateStr);
+			const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+			
+			html += `
+				<div class="flex flex-col items-center gap-1">
+					<span class="text-xs text-gray-500">${dayName}</span>
+					<div class="w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold ${isChecked ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-500'}">
+						${isChecked ? '✓' : ''}
+					</div>
+				</div>
+			`;
+		}
+		return html;
+	}
+
+	// Duplicated streak logic for the client script (since we can't import easily without bundling)
+	function calculateStreak(history: string[]): { current: number, best: number } {
+		if (!history || history.length === 0) return { current: 0, best: 0 };
+		const sortedDates = [...new Set(history)].sort();
+		let currentStreak = 0;
+		let bestStreak = 0;
+		let tempStreak = 0;
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		const yesterday = new Date(today);
+		yesterday.setDate(yesterday.getDate() - 1);
+		const todayStr = today.toISOString().split('T')[0];
+		const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+		for (let i = 0; i < sortedDates.length; i++) {
+			if (i === 0) { tempStreak = 1; } 
+			else {
+				const diffDays = Math.ceil(Math.abs(new Date(sortedDates[i]).getTime() - new Date(sortedDates[i - 1]).getTime()) / (1000 * 60 * 60 * 24));
+				if (diffDays === 1) { tempStreak++; } 
+				else { if (tempStreak > bestStreak) bestStreak = tempStreak; tempStreak = 1; }
+			}
+			if (tempStreak > bestStreak) bestStreak = tempStreak;
+		}
+
+		const lastDate = sortedDates[sortedDates.length - 1];
+		if (lastDate !== todayStr && lastDate !== yesterdayStr) return { current: 0, best: bestStreak };
+
+		let checkDate = lastDate === todayStr ? today : yesterday;
+		for (let i = sortedDates.length - 1; i >= 0; i--) {
+			const dStr = checkDate.toISOString().split('T')[0];
+			if (sortedDates[i] === dStr) {
+				currentStreak++;
+				checkDate.setDate(checkDate.getDate() - 1);
+			} else { break; }
+		}
+		return { current: currentStreak, best: bestStreak };
+	}
+
+	// --- Event Listeners ---
+	function attachEventListeners() {
+		// Delete Buttons
+		document.querySelectorAll('.delete-habit-btn').forEach(btn => {
+			btn.addEventListener('click', (e) => {
+				const id = (e.currentTarget as HTMLButtonElement).getAttribute('data-id');
+				habits = habits.filter(h => h.id !== id);
+				saveAndRender();
+			});
+		});
+
+		// Check In Buttons
+		document.querySelectorAll('.check-in-btn').forEach(btn => {
+			btn.addEventListener('click', (e) => {
+				const id = (e.currentTarget as HTMLButtonElement).getAttribute('data-id');
+				const habit = habits.find(h => h.id === id);
+				const today = new Date().toISOString().split('T')[0];
+
+				if (habit) {
+					if (habit.history.includes(today)) {
+						// Uncheck
+						habit.history = habit.history.filter(d => d !== today);
+					} else {
+						// Check in
+						habit.history.push(today);
+					}
+					saveAndRender();
+				}
+			});
+		});
+	}
+
+	function saveAndRender() {
+		localStorage.setItem('myHabits', JSON.stringify(habits));
+		renderHabits();
+	}
+
+	// Add Form Submit
+	form.addEventListener('submit', (e) => {
+		e.preventDefault();
+		const name = input.value.trim();
+		if (name) {
+			habits.push({
+				id: Date.now().toString(),
+				name: name,
+				history: []
+			});
+			input.value = '';
+			saveAndRender();
+		}
+	});
+
+	// Initial Render
+	renderHabits();
+</script>
